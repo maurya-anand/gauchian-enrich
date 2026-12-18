@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use File::Basename;
 use Cwd 'abs_path';
-use Data::Dumper;
 use Parallel::ForkManager;
 use Getopt::Long qw(:config no_ignore_case);
 use constant VERSION => "1.0.0";
@@ -65,7 +64,6 @@ my $GBAP1_like_variant_exon9_11 = "GBAP1-like_variant_exon9-11";
 my $other_unphased_variants_col = "other_unphased_variants";
 
 my %header_map;
-my %var_ann;
 
 open(TSV,"$gauchian_tsv") or die "can't open the tsv input $gauchian_tsv\n";
 my $header = <TSV>; chomp $header;
@@ -150,7 +148,7 @@ sub print_count {
     foreach my $var(sort keys %variant_map){
         my @ids = @{$variant_map{$var}};
         my %seen;
-        my @uniq_vars = grep { $_ ne 'None' && !$seen{$_}++ } @ids;
+        my @uniq_vars = grep { !$seen{$_}++ } @ids;
         print CN "$var\t".scalar(@uniq_vars)."\t".join(",",sort @uniq_vars)."\n";
     }
 }
