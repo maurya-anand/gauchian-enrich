@@ -126,21 +126,31 @@ sub print_count {
     my %variant_map;
     open(ANN,"$ann") or die "can't open the annotation table\n";
     my $ann_header=<ANN>; chomp $ann_header;
+
+    my @ann_header_tmp = split("\t",$ann_header);
+    my %ann_header_map;
+    for(my $i=0;$i<=$#ann_header_tmp;$i++){
+        $ann_header_map{$ann_header_tmp[$i]} = $i;
+    }
+    my @required = ("Sample","CN(GBA+GBAP1)",$GBAP1_like_variant_exon9_11,"coordinates(gDNA/cDNA/protein)");
+    my @missing = grep { !exists $ann_header_map{$_} } @required;
+    die "can't tally $ann: missing column(s) ".join(", ",@missing)."\n" if @missing;
+    my ($sample_col,$cn_col,$gbap1_col,$coord_col) = @ann_header_map{@required};
+
     while(my $rec=<ANN>){
         my @tmp = split("\t",$rec);
-        my @coordinates;
-        if($tmp[12]){
-            @coordinates = split("/",$tmp[12]);
+        if($tmp[$coord_col]){
+            my @coordinates = split("/",$tmp[$coord_col]);
+            if ($coordinates[-1]){
+                push @{$variant_map{$coordinates[-1]}},$tmp[$sample_col]; 
+            }
         }
-        if ($coordinates[-1]){
-            push @{$variant_map{$coordinates[-1]}},$tmp[0]; 
+        if($tmp[$gbap1_col]=~ m/RecNciI/){
+            push @{$variant_map{$tmp[$gbap1_col]}},$tmp[$sample_col]; 
         }
-        if($tmp[5]=~ m/RecNciI/){
-            push @{$variant_map{$tmp[5]}},$tmp[0]; 
-        }
-        if ( $tmp[3] =~ /^\d+$/ && $tmp[3] != 4 ) {
-            my $cn_key  = "CN(GBA+GBAP1) = ".$tmp[3];
-            push @{$variant_map{$cn_key}},$tmp[0]; 
+        if ( $tmp[$cn_col] =~ /^\d+$/ && $tmp[$cn_col] != 4 ) {
+            my $cn_key  = "CN(GBA+GBAP1) = ".$tmp[$cn_col];
+            push @{$variant_map{$cn_key}},$tmp[$sample_col]; 
         }
     }
     open(CN,">$countfile") or die "can't write to $countfile";
@@ -148,7 +158,7 @@ sub print_count {
     foreach my $var(sort keys %variant_map){
         my @ids = @{$variant_map{$var}};
         my %seen;
-        my @uniq_vars = grep { !$seen{$_}++ } @ids;
-        print CN "$var\t".scalar(@uniq_vars)."\t".join(",",sort @uniq_vars)."\n";
+        my @samples = grep { !$seen{$_}++ } @ids;
+        print CN "$var\t".scalar(@samples)."\t".join(",",sort @samples)."\n";
     }
 }
