@@ -51,7 +51,8 @@ if (!defined($annotated_tsv) || $annotated_tsv eq "") {
 }
 
 $sample_count_tsv = $annotated_tsv;
-$sample_count_tsv =~ s/\.tsv$/.counts.tsv/;
+$sample_count_tsv =~ s/\.tsv$//i;
+$sample_count_tsv .= ".counts.tsv";
 
 my $transvar_path = `which transvar`;
 chomp($transvar_path);
@@ -92,7 +93,9 @@ while(my $rec=<TSV>){
         $pm->finish();
     }
 }
+close(TSV);
 $pm->wait_all_children;
+close(OUT);
 
 my $absolute_path_tsv = abs_path($annotated_tsv);
 print_count($absolute_path_tsv,$sample_count_tsv);
@@ -153,6 +156,7 @@ sub print_count {
             push @{$variant_map{$cn_key}},$tmp[$sample_col]; 
         }
     }
+    close(ANN);
     open(CN,">$countfile") or die "can't write to $countfile";
     print CN "Variant\tSample_count\tSample\n";
     foreach my $var(sort keys %variant_map){
@@ -161,4 +165,5 @@ sub print_count {
         my @samples = grep { !$seen{$_}++ } @ids;
         print CN "$var\t".scalar(@samples)."\t".join(",",sort @samples)."\n";
     }
+    close(CN);
 }
