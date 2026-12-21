@@ -1,6 +1,3 @@
-# This CITATION.cff file was generated with cffinit.
-# Visit https://bit.ly/cffinit to generate yours today!
-
 cff-version: 1.2.0
 title: Gauchian Enrich
 message: >-
@@ -11,7 +8,6 @@ authors:
   - given-names: Anand
     family-names: Maurya
     email: anandmaurya@hotmail.com
-    name-particle: Anand
     orcid: 'https://orcid.org/0000-0002-6204-2164'
 identifiers:
   - type: doi
