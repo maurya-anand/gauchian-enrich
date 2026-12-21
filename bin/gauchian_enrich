@@ -17,12 +17,17 @@ my $max_procs = int($nprocs * 0.75);
 my $pm = Parallel::ForkManager->new($max_procs);
 my $help = 0;
 my $version = 0;
+my $force = 0;
 my $gauchian_tsv;
+my $output_dir;
+my $prefix;
 my $annotated_tsv;
 my $sample_count_tsv;
 
 GetOptions ("i|input=s" => \$gauchian_tsv,
-			"o|output=s"   => \$annotated_tsv,
+			"o|output=s"   => \$output_dir,
+			"p|prefix=s" => \$prefix,
+			"f|force" => \$force,
 			"h|help"  => \$help,
             "v|version" => \$version,
 			) 
@@ -44,15 +49,34 @@ if (!defined($gauchian_tsv) || $gauchian_tsv eq "") {
     exit 1;
 }
 
-my $input_filename = basename($gauchian_tsv);
-$input_filename =~ s/\.[^.]+$//;
-if (!defined($annotated_tsv) || $annotated_tsv eq "") {
-    $annotated_tsv = $input_filename . ".annotated.tsv";
+if (!defined($output_dir) || $output_dir eq "") {
+    $output_dir = ".";
+}
+if (-e $output_dir && !-d $output_dir) {
+    print STDERR "Error: --output takes a directory, but '$output_dir' is a file.\n";
+    exit 1;
+}
+if (!-d $output_dir) {
+    print STDERR "Error: output directory '$output_dir' does not exist.\n";
+    exit 1;
 }
 
-$sample_count_tsv = $annotated_tsv;
-$sample_count_tsv =~ s/\.tsv$//i;
-$sample_count_tsv .= ".counts.tsv";
+if (!defined($prefix) || $prefix eq "") {
+    $prefix = basename($gauchian_tsv);
+    $prefix =~ s/\.[^.]+$//;
+}
+
+$annotated_tsv = "$output_dir/$prefix.annotated.tsv";
+$sample_count_tsv = "$output_dir/$prefix.counts.tsv";
+
+if (!$force) {
+    my @existing = grep { -e $_ } ($annotated_tsv, $sample_count_tsv);
+    if (@existing) {
+        print STDERR "Error: output file already exists: $_\n" for @existing;
+        print STDERR "Use --force to overwrite, or choose another --output or --prefix.\n";
+        exit 1;
+    }
+}
 
 my $transvar_path = `which transvar`;
 chomp($transvar_path);
@@ -120,9 +144,14 @@ sub rev_annotate {
 sub print_help {
     my $fh = shift || \*STDOUT;
     print {$fh} ("### Gauchian Enrich v". VERSION ." ###\n\nUsage info:\n");
-    print {$fh} ("gauchian_enrich --input or -i <gauchian_tsv> [--output or -o <output_file_with_path>]\n\n");
+    print {$fh} ("gauchian_enrich --input or -i <gauchian_tsv> [--output or -o <output_dir>] [--prefix or -p <name>] [--force or -f]\n\n");
+    print {$fh} ("  -i, --input    Gauchian .tsv output file\n");
+    print {$fh} ("  -o, --output   directory to write the output files into; default is the current directory\n");
+    print {$fh} ("  -p, --prefix   basename for the output files; default is the input file's basename\n");
+    print {$fh} ("  -f, --force    overwrite output files that already exist\n\n");
+    print {$fh} ("Writes <prefix>.annotated.tsv and <prefix>.counts.tsv into the output directory.\n\n");
     print {$fh} ("Example:\n");
-    print {$fh} ("gauchian_enrich --input example/gauchian.output.tsv --output example/gauchian.enriched.output.tsv\n");
+    print {$fh} ("gauchian_enrich --input example/gauchian.output.tsv --output example\n");
 }
 
 sub print_count {
