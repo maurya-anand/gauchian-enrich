@@ -52,12 +52,9 @@ if (!defined($gauchian_tsv) || $gauchian_tsv eq "") {
 if (!defined($output_dir) || $output_dir eq "") {
     $output_dir = ".";
 }
-if (-e $output_dir && !-d $output_dir) {
-    print STDERR "Error: --output takes a directory, but '$output_dir' is a file.\n";
-    exit 1;
-}
 if (!-d $output_dir) {
-    print STDERR "Error: output directory '$output_dir' does not exist.\n";
+    my $why = -e $output_dir ? "is a file" : "does not exist";
+    print STDERR "Error: output directory '$output_dir' $why.\n";
     exit 1;
 }
 
@@ -123,7 +120,7 @@ close(OUT);
 
 my $absolute_path_tsv = abs_path($annotated_tsv);
 print_count($absolute_path_tsv,$sample_count_tsv);
-print "Output written to\n$absolute_path_tsv\n$sample_count_tsv\n";
+print "Output written to\n$absolute_path_tsv\n" . abs_path($sample_count_tsv) . "\n";
 
 sub rev_annotate {
     my ($var,$rec) = (@_);
@@ -148,7 +145,9 @@ sub print_help {
     print {$fh} ("  -i, --input    Gauchian .tsv output file\n");
     print {$fh} ("  -o, --output   directory to write the output files into; default is the current directory\n");
     print {$fh} ("  -p, --prefix   basename for the output files; default is the input file's basename\n");
-    print {$fh} ("  -f, --force    overwrite output files that already exist\n\n");
+    print {$fh} ("  -f, --force    overwrite output files that already exist\n");
+    print {$fh} ("  -h, --help     show this message\n");
+    print {$fh} ("  -v, --version  show the version\n\n");
     print {$fh} ("Writes <prefix>.annotated.tsv and <prefix>.counts.tsv into the output directory.\n\n");
     print {$fh} ("Example:\n");
     print {$fh} ("gauchian_enrich --input example/gauchian.output.tsv --output example\n");
