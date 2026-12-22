@@ -49,7 +49,8 @@ Errors are written to standard error and exit non-zero, so a wrapper script can 
 
 >[!Note]
 > `gauchian_enrich` performs reverse annotation using `transvar` against the `hg38` reference genome, so `transvar` has to be on your `PATH` and configured before the tool will run.
-> The Docker image comes preconfigured, with the reference at `/ref/hg38.fa`. A manual `make install` instead downloads the reference to `anno/hg38.fa` inside this repository and writes a `~/.transvar.cfg` pointing at it.
+> TransVar is pinned to `2.5.10.20211024`, its final release, so annotation cannot change under you between installs. That version is named in two places which have to be kept in step by hand: `TRANSVAR_VERSION` in the `Makefile`, and the `transvar` entry in `container/requirements.yaml`.
+> The Docker image comes preconfigured, with the reference at `/ref/hg38.fa` and `TRANSVAR_CFG` set to `/anno/transvar.cfg`. TransVar reads `TRANSVAR_CFG` ahead of `~/.transvar.cfg`, which is what lets the image run under `docker run -u $(id -u):$(id -g)` as the example below does, with no writable home directory. A manual `make install` instead downloads the reference to `anno/hg38.fa` inside this repository and writes a `~/.transvar.cfg` pointing at it.
 
 ### Example usage
 

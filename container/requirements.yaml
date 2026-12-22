@@ -1,0 +1,8 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - transvar=2.5.10.20211024
+  - samtools
+  - wget
+  - perl-parallel-forkmanager

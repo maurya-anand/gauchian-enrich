@@ -1,22 +1,30 @@
-FROM zhouwanding/transvar:2.5.9
+FROM mambaorg/micromamba:1.5.8
 
-RUN sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g' /etc/apt/sources.list && \
-    sed -i 's|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' /etc/apt/sources.list && \
-    apt-get update && apt-get install -y cpanminus && \
-    cpanm --notest Parallel::ForkManager
+COPY --chown=$MAMBA_USER:$MAMBA_USER container/requirements.yaml /tmp/env.yaml
 
-RUN pip install --upgrade pip && \
-    pip install gauchian==1.0.2
+RUN micromamba install -y -n base -f /tmp/env.yaml && \
+    micromamba clean --all --yes && \
+    rm -rf /opt/conda/pkgs
+
+ENV PATH="/opt/conda/bin:$PATH"
+
+USER root
+
+COPY container/transvar.cfg /anno/transvar.cfg
+COPY transvardb/transvardb.tar.gz /tmp/
+
+RUN tar -xzf /tmp/transvardb.tar.gz -C /anno && \
+    rm /tmp/transvardb.tar.gz
 
 RUN mkdir /ref && \
     wget --no-check-certificate -O /ref/hg38.fa.gz https://hgdownload.soe.ucsc.edu/goldenpath/hg38/bigZips/hg38.fa.gz && \
     gunzip /ref/hg38.fa.gz && \
     samtools faidx /ref/hg38.fa
 
-COPY ./bin/gauchian_enrich /usr/local/bin/gauchian_enrich
+COPY bin/gauchian_enrich /usr/local/bin/gauchian_enrich
 
-RUN chmod +x /usr/local/bin/gauchian_enrich
+RUN chmod a+rx /usr/local/bin/gauchian_enrich
 
-RUN transvar config -k reference -v /ref/hg38.fa --refversion hg38
+ENV TRANSVAR_CFG=/anno/transvar.cfg
 
-ENV PATH="/usr/local/bin:$PATH"
+USER $MAMBA_USER

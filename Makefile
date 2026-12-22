@@ -10,12 +10,14 @@ check-tools:
 	@perl -MParallel::ForkManager -e 1 >/dev/null 2>&1 || { echo "Error: Perl module Parallel::ForkManager is not installed."; exit 1; }
 	@echo "All required tools and modules are installed."
 
+TRANSVAR_VERSION := 2.5.10.20211024
+
 install-transvar:
 	@if python3 -c "import transvar" >/dev/null 2>&1; then \
 		echo "TransVar is already installed. Skipping."; \
 	else \
 		echo "Installing TransVar."; \
-		python3 -m pip install transvar && echo "TransVar installed successfully."; \
+		python3 -m pip install transvar==$(TRANSVAR_VERSION) && echo "TransVar installed successfully."; \
 	fi
 
 configure-transvar:
