@@ -17,18 +17,52 @@ docker pull ghcr.io/maurya-anand/gauchian-enrich
 
 To install locally without Docker, use the provided `Makefile`.
 
-1. Ensure the following tools are installed on your system:
-   - `samtools`
-   - `wget`
-   - `gunzip`
-   - `pip` or `pip3`
-   - Perl module `Parallel::ForkManager`
+1. Install one of `micromamba`, `mamba` or `conda`. [Miniforge](https://github.com/conda-forge/miniforge) provides `mamba` and `conda` together. Nothing else needs installing: `transvar`, `samtools`, `wget`, `perl` and the `Parallel::ForkManager` module all come from the environment created in the next step.
 
 2. Run the following command to install and configure the utility:
 
 ```bash
 make install
 ```
+
+`make install` uses whichever of `micromamba`, `mamba` or `conda` it finds, in that order, and stops with a message if none is present. It creates an environment named `ge-env` from `container/requirements.yaml`, the same file the Docker image is built from, so a local install and the image run identical versions of everything.
+
+It then downloads the hg38 reference into `anno/`, about 940 MB to fetch and 3.3 GB on disk, indexes it with `samtools faidx`, unpacks the bundled annotation database alongside it, and writes `anno/transvar.cfg`. Running `make install` again skips the environment, the download and the indexing wherever each is already done, so an interrupted install can be resumed without fetching the reference twice.
+
+To keep that data somewhere other than this directory, on a larger disk or a path shared between checkouts, set `ANNO_DIR`:
+
+```bash
+make install ANNO_DIR=/data/gauchian-enrich
+```
+
+Relative paths are resolved to absolute ones, and the reference, its index, the annotation database and `transvar.cfg` all go there. `make uninstall` reads the path back out of the environment, so it cleans the right directory without being told again.
+
+Nothing is written outside the environment and this directory. `gauchian_enrich` is linked into the environment's `bin`, and `TRANSVAR_CFG` is exported by an activation script that points TransVar at `anno/transvar.cfg`. Your `~/.transvar.cfg` is left alone, so another project using TransVar is unaffected.
+
+3. Activate the environment and run the tool:
+
+```bash
+conda activate ge-env
+gauchian_enrich --help
+```
+
+`transvar`, `perl` and `gauchian_enrich` all come from the environment, so it has to be active. Deactivating unsets `TRANSVAR_CFG` again.
+
+To run it without activating, note that `-n` is required and names the environment:
+
+```bash
+mamba run -n ge-env gauchian_enrich --help
+```
+
+Leaving out `-n` makes mamba treat `ge-env` as the program to run, and it fails with `exec: ge-env: not found`.
+
+To remove everything:
+
+```bash
+make uninstall
+```
+
+That deletes the `ge-env` environment and the reference, index, annotation database and config under `anno/`, or under whatever `ANNO_DIR` the install used. Files you put in `anno/` yourself are kept, and so is a `~/.transvar.cfg` this tool did not write. Your conda installation is untouched.
 
 ## Usage
 
@@ -49,8 +83,9 @@ Errors are written to standard error and exit non-zero, so a wrapper script can 
 
 >[!Note]
 > `gauchian_enrich` performs reverse annotation using `transvar` against the `hg38` reference genome, so `transvar` has to be on your `PATH` and configured before the tool will run.
-> TransVar is pinned to `2.5.10.20211024`, its final release, so annotation cannot change under you between installs. That version is named in two places which have to be kept in step by hand: `TRANSVAR_VERSION` in the `Makefile`, and the `transvar` entry in `container/requirements.yaml`.
-> The Docker image comes preconfigured, with the reference at `/ref/hg38.fa` and `TRANSVAR_CFG` set to `/anno/transvar.cfg`. TransVar reads `TRANSVAR_CFG` ahead of `~/.transvar.cfg`, which is what lets the image run under `docker run -u $(id -u):$(id -g)` as the example below does, with no writable home directory. A manual `make install` instead downloads the reference to `anno/hg38.fa` inside this repository and writes a `~/.transvar.cfg` pointing at it.
+> TransVar is pinned to `2.5.10.20211024`, its final release, so annotation cannot change under you between installs. The pin lives in `container/requirements.yaml`, which both the Docker image and `make install` build from, so there is one copy of it.
+> The Docker image and `make install` are built to be interchangeable. Both take their packages from `container/requirements.yaml`, both keep the reference, its index and the annotation database in one directory, and both derive `transvar.cfg` from `container/transvar.cfg`, so the two cannot drift apart. The image uses `/anno`; a local install uses `ANNO_DIR`.
+> Both configure TransVar through `TRANSVAR_CFG`, which it reads ahead of `~/.transvar.cfg`, so neither touches your home directory. The image sets it with `ENV`, which is what lets it run under `docker run -u $(id -u):$(id -g)` as the example below does, with no writable home. A local install sets it from the environment's activation script.
 
 ### Example usage
 
@@ -66,10 +101,10 @@ To execute the tool using the given example data:
 docker run -u $(id -u):$(id -g) -it \
     -v ${PWD}/example:/example \
     ghcr.io/maurya-anand/gauchian-enrich \
-    gauchian_enrich -i /example/gauchian.output.tsv -o /example
+    gauchian_enrich -i /example/gauchian_calls.tsv -o /example
 ```
 
-That writes `example/gauchian.output.annotated.tsv` and `example/gauchian.output.counts.tsv`. Running it a second time stops with an error, since both files now exist; add `--force` to overwrite them.
+That writes `example/gauchian_calls.annotated.tsv` and `example/gauchian_calls.counts.tsv`. Running it a second time stops with an error, since both files now exist; add `--force` to overwrite them.
 
 ## Output files
 
@@ -80,7 +115,9 @@ Every run writes two files into the output directory, both named from the prefix
 | `<prefix>.annotated.tsv` | the input, with eleven annotation columns appended, one row per variant |
 | `<prefix>.counts.tsv` | how many samples carry each variant |
 
-So `gauchian_enrich -i gauchian.output.tsv -o results` writes `results/gauchian.output.annotated.tsv` and `results/gauchian.output.counts.tsv`.
+So `gauchian_enrich -i gauchian_calls.tsv -o results` writes `results/gauchian_calls.annotated.tsv` and `results/gauchian_calls.counts.tsv`.
+
+Both files cover the whole input. A Gauchian TSV holding 119 samples produces one annotated file and one counts file, not a pair per sample, and the counts file tallies each variant across every sample in that input, so a single row can name nine samples at once. The output names come from the input filename, never from a sample name.
 
 ### Reading `<prefix>.annotated.tsv`
 

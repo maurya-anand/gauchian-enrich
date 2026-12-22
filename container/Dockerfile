@@ -16,10 +16,9 @@ COPY transvardb/transvardb.tar.gz /tmp/
 RUN tar -xzf /tmp/transvardb.tar.gz -C /anno && \
     rm /tmp/transvardb.tar.gz
 
-RUN mkdir /ref && \
-    wget --no-check-certificate -O /ref/hg38.fa.gz https://hgdownload.soe.ucsc.edu/goldenpath/hg38/bigZips/hg38.fa.gz && \
-    gunzip /ref/hg38.fa.gz && \
-    samtools faidx /ref/hg38.fa
+RUN wget --no-check-certificate -O /anno/hg38.fa.gz https://hgdownload.soe.ucsc.edu/goldenpath/hg38/bigZips/hg38.fa.gz && \
+    gunzip /anno/hg38.fa.gz && \
+    samtools faidx /anno/hg38.fa
 
 COPY bin/gauchian_enrich /usr/local/bin/gauchian_enrich
 
