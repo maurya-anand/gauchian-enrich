@@ -87,6 +87,7 @@ my $other_unphased_variants_col = "other_unphased_variants";
 my $transvar_header = "input\ttranscript\tgene\tstrand\tcoordinates(gDNA/cDNA/protein)\tregion\tinfo\tCHROM\tPOS\tREF\tALT";
 
 my %header_map;
+my %protein_fallback;
 
 open(TSV,"$gauchian_tsv") or die "can't open the tsv input $gauchian_tsv\n";
 my $header = <TSV>; chomp $header;
@@ -104,8 +105,15 @@ while(my $rec=<TSV>){
     my @tmp = split("\t",$rec,-1);
     my @other_unphased_variants_aa;
     for my $item (split(/,/,$tmp[$header_map{$other_unphased_variants_col}])) {
-        if ($item =~ /\((p\.[^)]+)\)/) { push @other_unphased_variants_aa, $1; }
-        elsif ($item =~ /^c\./) { push @other_unphased_variants_aa, $item; }
+        my ($cdna) = $item =~ /^(c\.[^(]+)/;
+        my ($protein) = $item =~ /\((p\.[^)]+)\)/;
+        if (defined $cdna) {
+            push @other_unphased_variants_aa, $cdna;
+            $protein_fallback{$cdna} = $protein if defined $protein;
+        }
+        elsif (defined $protein) {
+            push @other_unphased_variants_aa, $protein;
+        }
     }
     my @all_vars_tmp = split(/[\,\/]/,$tmp[$header_map{$GBAP1_like_variant_exon9_11}]);
     push @all_vars_tmp, @other_unphased_variants_aa;
@@ -128,9 +136,8 @@ my $absolute_path_tsv = abs_path($annotated_tsv);
 print_count($absolute_path_tsv,$sample_count_tsv);
 print "Output written to\n$absolute_path_tsv\n" . abs_path($sample_count_tsv) . "\n";
 
-sub rev_annotate {
-    my ($var,$rec) = (@_);
-    $var=~ s/Ter$/\*/;
+sub run_transvar {
+    my ($var) = (@_);
     my $subcommand = $var =~ /^c\./ ? "canno" : "panno";
     open(my $tv,"-|",$transvar_path,$subcommand,"-i","GBA:$var",
          "--refversion","hg38","--refseq","--gseq","--longest") or die "can't run $transvar_path\n";
@@ -144,6 +151,18 @@ sub rev_annotate {
         if ($rows[$i] eq $transvar_header) { $header_at = $i; last; }
     }
     my @annotations = defined $header_at ? @rows[$header_at+1 .. $#rows] : ();
+    return grep { (split("\t",$_,-1))[1] ne "." } @annotations;
+}
+
+sub rev_annotate {
+    my ($var,$rec) = (@_);
+    $var=~ s/Ter$/\*/;
+    my @annotations = run_transvar($var);
+    if (!@annotations && exists $protein_fallback{$var}) {
+        my $protein = $protein_fallback{$var};
+        $protein =~ s/Ter$/\*/;
+        @annotations = run_transvar($protein);
+    }
     if (@annotations) {
         print OUT "$rec\t$_\n" for @annotations;
     }
