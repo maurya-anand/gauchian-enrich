@@ -1,0 +1,36 @@
+#!/usr/bin/env perl
+
+use strict;
+use warnings;
+
+my @columns = ('input', 'transcript', 'gene', 'strand',
+               'coordinates(gDNA/cDNA/protein)', 'region', 'info',
+               'CHROM', 'POS', 'REF', 'ALT');
+
+my $subcommand = shift @ARGV // '';
+my $query = '';
+while (@ARGV) {
+    my $argument = shift @ARGV;
+    $query = shift @ARGV if $argument eq '-i';
+}
+
+print "[warning] using the longest transcript for GBA\n"
+    if $ENV{GAUCHIAN_ENRICH_STUB_PREAMBLE};
+
+print join("\t", @columns), "\n";
+
+while (my $line = <DATA>) {
+    chomp $line;
+    next unless $line =~ /\S/;
+    my ($wanted_subcommand, $wanted_query, @fields) = split /\t/, $line, -1;
+    next unless $wanted_subcommand eq $subcommand and $wanted_query eq $query;
+    print join("\t", $wanted_query, @fields), "\n";
+}
+
+__DATA__
+canno	GBA:c.1093G>A	NM_001005741.2 (protein_coding)	GBA	-	chr1:g.155236376C>T/c.1093G>A/p.E365K	inside_[cds_in_exon_9]	CSQN=Missense;reference_codon=GAG;alternative_codon=AAG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005741;source=RefSeq	chr1	155236376	C	T
+canno	GBA:c.115+1G>A	NM_001005741.2 (protein_coding)	GBA	-	chr1:g.155240629C>T/c.115+1G>A/.	inside_[intron_between_exon_3_and_4]	CSQN=IntronicSNV;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005741;source=RefSeq	chr1	155240629	C	T
+canno	GBA:c.680681delinsGG	.	.	.	././.	.	no_valid_transcript_found	.	.	[LONG SEQUENCE, see --seqmax]	[LONG SEQUENCE, see --seqmax]
+panno	GBA:p.Glu365Lys	NM_001005742.2 (protein_coding)	GBA	-	chr1:g.155236376C>T/c.1093G>A/p.E365K	inside_[cds_in_exon_9]	CSQN=Missense;reference_codon=GAG;candidate_codons=AAG,AAA;candidate_mnv_variants=chr1:g.155236374_155236376delCTCinsTTT;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005742;source=RefSeq	chr1	155236376	C	T
+panno	GBA:p.Asn227Arg	NM_001005742.2 (protein_coding)	GBA	-	chr1:g.155238214_155238215delATinsGG/c.680_681delATinsGG/p.N227R	inside_[cds_in_exon_7]	CSQN=Missense;reference_codon=AAT;candidate_codons=AGG,AGA,CGA,CGC,CGG,CGT;candidate_mnv_variants=chr1:g.155238214_155238215delATinsTC,chr1:g.155238215_155238216delTTinsCG,chr1:g.155238214_155238216delATTinsTCG,chr1:g.155238214_155238216delATTinsGCG,chr1:g.155238214_155238216delATTinsCCG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005742;source=RefSeq	chr1	155238213	CAT	CCC
+panno	GBA:L483P	NM_001005742.2 (protein_coding)	GBA	-	chr1:g.155235252A>G/c.1448T>C/p.L483P	inside_[cds_in_exon_11]	CSQN=Missense;reference_codon=CTG;candidate_codons=CCT,CCG,CCA,CCC;candidate_mnv_variants=chr1:g.155235251_155235252delCAinsAG,chr1:g.155235251_155235252delCAinsTG,chr1:g.155235251_155235252delCAinsGG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005742;source=RefSeq	chr1	155235252	A	G
