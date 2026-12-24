@@ -191,25 +191,33 @@ subtest 'a > in a variant name writes no stray file' => sub {
     is_deeply(\@stray, [], 'the working directory is untouched');
 };
 
-subtest 'a missing input column fails loudly' => sub {
-    my $directory = tempdir(CLEANUP => 1);
-    my $trimmed = "$directory/without_exon9_11.tsv";
-    open(my $in, '<', $cohort) or die "cannot read $cohort: $!";
-    open(my $out, '>', $trimmed) or die "cannot write $trimmed: $!";
-    while (my $line = <$in>) {
-        chomp $line;
-        my @fields = split /\t/, $line, -1;
-        splice(@fields, 5, 1) if @fields > 5;
-        print $out join("\t", @fields), "\n";
-    }
-    close $in;
-    close $out;
+subtest 'either missing variant column fails before anything is written' => sub {
+    my %column_at = (
+        'GBAP1-like_variant_exon9-11' => 5,
+        'other_unphased_variants'     => 6,
+    );
 
-    my $result = run_on($trimmed);
-    isnt($result->{status}, 0, 'the run exits non-zero');
-    like($result->{stderr}, qr/missing column\(s\) GBAP1-like_variant_exon9-11/,
-         'and names the column it could not find');
-    is(scalar @{ $result->{counts} }, 0, 'no counts file was written');
+    for my $name (sort keys %column_at) {
+        my $directory = tempdir(CLEANUP => 1);
+        my $trimmed = "$directory/without_column.tsv";
+        open(my $in, '<', $cohort) or die "cannot read $cohort: $!";
+        open(my $out, '>', $trimmed) or die "cannot write $trimmed: $!";
+        while (my $line = <$in>) {
+            chomp $line;
+            my @fields = split /\t/, $line, -1;
+            splice(@fields, $column_at{$name}, 1) if @fields > $column_at{$name};
+            print $out join("\t", @fields), "\n";
+        }
+        close $in;
+        close $out;
+
+        my $result = run_on($trimmed);
+        isnt($result->{status}, 0, "without $name the run exits non-zero");
+        like($result->{stderr}, qr/missing column\(s\).*\Q$name\E/,
+             "and stderr names $name");
+        is(scalar @{ $result->{annotated} }, 0, "and no annotated rows exist without $name");
+        is(scalar @{ $result->{counts} }, 0, "and no counts rows exist without $name");
+    }
 };
 
 subtest 'a missing input file is an error, not a help screen' => sub {
