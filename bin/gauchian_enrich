@@ -97,6 +97,14 @@ for(my $i=0;$i<=$#header_tmp;$i++){
     $header_map{$header_tmp[$i]} = $i;
 }
 
+my @missing_columns = grep { !exists $header_map{$_} }
+    ($GBAP1_like_variant_exon9_11,$other_unphased_variants_col);
+if (@missing_columns) {
+    close(TSV);
+    print STDERR "Error: can't read $gauchian_tsv: missing column(s) ".join(", ",@missing_columns)."\n";
+    exit 1;
+}
+
 open(OUT,">$annotated_tsv") or die "can't write to $annotated_tsv";
 print OUT "$header\t$transvar_header\n";
 
@@ -232,7 +240,7 @@ sub print_help {
     print {$fh} ("  -v, --version  show the version\n\n");
     print {$fh} ("Writes <prefix>.annotated.tsv and <prefix>.counts.tsv into the output directory.\n\n");
     print {$fh} ("Example:\n");
-    print {$fh} ("gauchian_enrich --input example/gauchian.output.tsv --output example\n");
+    print {$fh} ("gauchian_enrich --input example/gauchian_calls.tsv\n");
 }
 
 sub print_count {
