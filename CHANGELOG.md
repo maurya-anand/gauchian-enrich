@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-24
+
+### Changed
+
+- **Output location**: `-o` / `--output` now names an output **directory** rather than the annotated file's path. Both files are named from the input basename, so a command written for `1.0.0` has to be updated.
+- **Annotation input**: the cDNA change Gauchian reports is annotated in preference to the protein change, which is used only when the cDNA change is absent or cannot be resolved.
+- **Recombinant alleles**: `RecNciI` and `RecTL` are no longer sent for annotation. They are reported under their own name in both output files, carrying `recombinant_allele` in the `info` field.
+
+### Added
+
+- **Output options**: `-p` / `--prefix` sets the basename of both output files, and `-f` / `--force` overwrites output files that already exist. Without `--force` the tool refuses to start and names the files it found.
+- **Input validation**: an input file missing `GBAP1-like_variant_exon9-11` or `other_unphased_variants` is rejected before any annotation runs, with a message naming the column.
+- **Malformed cDNA ranges**: the five names in Gauchian's data files written without the range underscore, such as `c.680681delinsGG`, are repaired and annotated, and the repair is kept only when the protein position confirms the split.
+- **Test suite**: `prove test/` runs twelve cases against the script with a TransVar stub, so it needs neither the reference genome nor the annotation database.
+- **Documentation**: the README now specifies the required input columns, every appended output field, and the reference genome and transcript set annotations are given against.
+
+### Fixed
+
+- **Counts file columns**: the variant tally read its columns by hardcoded position, which was correct only for an eight-column input. On Gauchian's own seven-column output every sample was tallied under a TransVar region string. Columns are now found by name.
+- **Counts file path**: the counts filename was appended to the `-o` path rather than substituted, so it could overwrite the annotated output. The last row written by the parent process was also dropped.
+- **Blank lines and empty trailing columns**: either one corrupted both output files, producing a variant key spelled as a newline. Records are now chomped and split so trailing empty fields are kept.
+- **Variants with no protein change**: entries such as `c.115+1G>A` that carry no parenthesised protein change were never annotated. They are now annotated from the cDNA change and tallied under it.
+- **Shell metacharacters**: the `>` in a cDNA name was read as a shell redirect, silently writing a file named `A`. Annotation is now invoked without a shell.
+- **Unassessed samples**: the samples Gauchian could not call were absent from the counts file, so any carrier fraction used the wrong denominator. They are now listed under `CN(GBA+GBAP1) = None`.
+- **Annotator header detection**: a warning printed before the annotator's header was written out as an annotation and tallied as a variant named `protein)`, miscounting one cohort's `p.E365K` carriers as 8 instead of 9.
+- **Missing input file**: omitting `-i` printed the help screen to standard output and exited 0. It now reports the error on standard error and exits non-zero.
+- **Help text**: the example command named a file that no longer exists and an output directory that collides with the committed example output. It now runs as printed.
+- **Installation**: `make install` reported success after failing, overwrote `~/.transvar.cfg`, failed on its last line, and tripped PEP 668. An interrupted reference download is now recovered rather than trusted.
+
 ## [1.0.0] - 2025-07-15
 
 ### Initial release
