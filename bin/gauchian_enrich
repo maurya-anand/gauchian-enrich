@@ -91,7 +91,7 @@ my %protein_fallback;
 my @recombinant_labels = ("RecNciI","RecTL");
 
 open(TSV,"$gauchian_tsv") or die "can't open the tsv input $gauchian_tsv\n";
-my $header = <TSV>; chomp $header;
+my $header = <TSV> // ''; chomp $header; $header =~ s/\r$//;
 my @header_tmp = split("\t",$header);
 for(my $i=0;$i<=$#header_tmp;$i++){
     $header_map{$header_tmp[$i]} = $i;
@@ -110,6 +110,7 @@ print OUT "$header\t$transvar_header\n";
 
 while(my $rec=<TSV>){
     chomp $rec;
+    $rec =~ s/\r$//;
     next if $rec !~ /\S/;
     my @tmp = split("\t",$rec,-1);
     my @other_unphased_variants_aa;
