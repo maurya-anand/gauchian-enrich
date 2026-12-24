@@ -1,6 +1,7 @@
 # Gauchian-enrich
-
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.16366908-blue?style=flat-square)](https://doi.org/10.5281/zenodo.16366908)&nbsp;&nbsp;
+10.5281/zenodo.16366907
+10.5281/zenodo.16366907
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.16366907-blue?style=flat-square)](https://doi.org/10.5281/zenodo.16366907)&nbsp;&nbsp;
 [![Gauchian-enrich (RRID:SCR_027296)](https://img.shields.io/badge/RRID-Gauchian--enrich%20(RRID%3ASCR_027296)-blue?style=flat-square)](https://scicrunch.org/resolver/RRID:SCR_027296)
 
 An annotator for the GBA1 variant calls produced by [Illumina/Gauchian](https://github.com/Illumina/Gauchian).
@@ -205,4 +206,4 @@ If you use this tool for your analysis, please cite `gauchian-enrich` as follows
 
 > SciCrunch ID: [Gauchian-enrich (RRID:SCR_027296)](https://scicrunch.org/resolver/RRID:SCR_027296)
 >
-> Anand Maurya. (2026). maurya-anand/gauchian-enrich: v2.0.0 (v2.0.0). Zenodo. [https://doi.org/10.5281/zenodo.16366908](https://doi.org/10.5281/zenodo.16366908)
+> Anand Maurya. (2026). maurya-anand/gauchian-enrich: v2.0.0 (v2.0.0). Zenodo. [https://doi.org/10.5281/zenodo.16366907](https://doi.org/10.5281/zenodo.16366907)
