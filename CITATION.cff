@@ -13,11 +13,14 @@ version: 2.0.0
 date-released: '2026-12-24'
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.16366908
+    value: 10.5281/zenodo.16366907
     description: Zenodo
   - type: other
     value: Gauchian-enrich (RRID:SCR_027296)
     description: SciCrunch RRID
+  - type: other
+    value: biotools:gauchian-enrich
+    description: bio.tools registry entry
 repository-code: 'https://github.com/maurya-anand/gauchian-enrich'
 url: 'https://github.com/maurya-anand/gauchian-enrich'
 abstract: >-

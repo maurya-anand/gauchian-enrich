@@ -1,8 +1,8 @@
 # Gauchian-enrich
-10.5281/zenodo.16366907
-10.5281/zenodo.16366907
+
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.16366907-blue?style=flat-square)](https://doi.org/10.5281/zenodo.16366907)&nbsp;&nbsp;
-[![Gauchian-enrich (RRID:SCR_027296)](https://img.shields.io/badge/RRID-Gauchian--enrich%20(RRID%3ASCR_027296)-blue?style=flat-square)](https://scicrunch.org/resolver/RRID:SCR_027296)
+[![Gauchian-enrich (RRID:SCR_027296)](https://img.shields.io/badge/RRID-Gauchian--enrich%20(RRID%3ASCR_027296)-blue?style=flat-square)](https://scicrunch.org/resolver/RRID:SCR_027296)&nbsp;&nbsp;
+[![bio.tools](https://img.shields.io/badge/bio.tools-gauchian--enrich-blue?style=flat-square)](https://bio.tools/gauchian-enrich)
 
 An annotator for the GBA1 variant calls produced by [Illumina/Gauchian](https://github.com/Illumina/Gauchian).
 
