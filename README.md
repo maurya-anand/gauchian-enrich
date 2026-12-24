@@ -14,13 +14,22 @@ Gauchian reports which variants a sample carries, in its own notation and withou
 docker pull ghcr.io/maurya-anand/gauchian-enrich
 
 mkdir -p results
-docker run -u $(id -u):$(id -g) -it \
-    -v ${PWD}/example:/example -v ${PWD}/results:/results \
+docker run -u $(id -u):$(id -g) -i --rm \
+    -v ${PWD}/results:/results \
     ghcr.io/maurya-anand/gauchian-enrich \
     gauchian_enrich -i /example/gauchian_calls.tsv -o /results
 ```
 
-Writes `results/gauchian_calls.annotated.tsv` and `results/gauchian_calls.counts.tsv`. The expected output is committed in `example/`.
+The image ships a small example at `/example/gauchian_calls.tsv`, so this runs without any input of your own. It writes `results/gauchian_calls.annotated.tsv` and `results/gauchian_calls.counts.tsv`, which should match the files committed in `example/`.
+
+To annotate your own Gauchian output, mount the directory holding it and name the file:
+
+```bash
+docker run -u $(id -u):$(id -g) -i --rm \
+    -v ${PWD}:/data -v ${PWD}/results:/results \
+    ghcr.io/maurya-anand/gauchian-enrich \
+    gauchian_enrich -i /data/your_gauchian_output.tsv -o /results
+```
 
 ## Installation
 

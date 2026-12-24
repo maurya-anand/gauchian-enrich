@@ -22,6 +22,8 @@ RUN wget --no-check-certificate -O /anno/hg38.fa.gz https://hgdownload.soe.ucsc.
 
 COPY bin/gauchian_enrich /usr/local/bin/gauchian_enrich
 
+COPY example /example
+
 RUN chmod a+rx /usr/local/bin/gauchian_enrich
 
 ENV TRANSVAR_CFG=/anno/transvar.cfg
