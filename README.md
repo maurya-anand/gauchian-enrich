@@ -39,11 +39,9 @@ The `docker pull` in Quick start is the whole installation. The image carries Tr
 
 ### Without Docker
 
-To install locally without Docker, use the provided `Makefile`.
-
 1. Install one of `micromamba`, `mamba` or `conda`. [Miniforge](https://github.com/conda-forge/miniforge) provides `mamba` and `conda` together. `transvar`, `samtools`, `wget`, `perl` and `Parallel::ForkManager` come from the environment created in step 2.
 
-2. Run the following command to install and configure the utility:
+2. Install and configure:
 
 ```bash
 make install
@@ -95,13 +93,15 @@ A Gauchian `.tsv` file, given with `-i`. Four columns are required, found by nam
 | `GBAP1-like_variant_exon9-11` | variant calls phased to the GBAP1-like region |
 | `other_unphased_variants` | variant calls that could not be phased |
 
-Every other column is copied into the annotated output untouched. Gauchian writes seven columns. An extra `ID` column, or any other addition, needs no adjustment. A missing `Sample`, `CN(GBA+GBAP1)` or `GBAP1-like_variant_exon9-11` stops the run with a message naming the column and exits non-zero.
+Every other column is copied into the annotated output untouched. Gauchian writes seven columns. An extra `ID` column, or any other addition, needs no adjustment.
+
+A missing column always stops the run with a message naming it, but at one of two points. Without `GBAP1-like_variant_exon9-11` or `other_unphased_variants` nothing is annotated and nothing is written. Without `Sample` or `CN(GBA+GBAP1)` the annotated file is written first and the run then fails before the counts file, so check for both output files, not just the exit status.
 
 Gauchian writes `None` for an absent value, never an empty field. The two alleles in `GBAP1-like_variant_exon9-11` are joined with `/`, so `L483P/` is one allele carrying L483P and one carrying nothing.
 
 ### What gets annotated
 
-Gauchian names variants in several notations, and not everything it reports is a variant with a position. Each kind is handled as follows.
+Gauchian names variants in several notations, and not everything it reports is a variant with a position.
 
 | Gauchian reports | example | what this tool does |
 |---|---|---|
@@ -128,7 +128,7 @@ Two files per run, written into the directory given with `-o` and named from `--
 | `<prefix>.annotated.tsv` | the input with eleven annotation fields appended, one row per variant |
 | `<prefix>.counts.tsv` | how many samples carry each variant |
 
-Both files cover the whole input, and their names come from the input filename.
+Both files cover the whole input.
 
 ### `<prefix>.annotated.tsv`
 
@@ -150,7 +150,7 @@ The input columns come first, unchanged, followed by eleven annotation fields:
 
 One input row becomes one output row per variant. A sample carrying three variants appears on three rows with its original columns repeated, so the row count is not the sample count.
 
-A sample with no variants, and a variant that could not be resolved, get eleven empty fields. A recombinant allele carries its label in `input` and `recombinant_allele` in `info`. Every row has the same number of columns.
+A sample with no variants, and a variant that could not be resolved, get eleven empty fields. Every row has the same number of columns.
 
 Rows are written by parallel workers and arrive in no particular order. Sort before comparing two runs.
 
