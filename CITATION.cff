@@ -10,7 +10,7 @@ authors:
     email: anandmaurya@hotmail.com
     orcid: 'https://orcid.org/0000-0002-6204-2164'
 version: 2.0.0
-date-released: '2026-12-24'
+date-released: '2026-12-26'
 identifiers:
   - type: doi
     value: 10.5281/zenodo.16366907
