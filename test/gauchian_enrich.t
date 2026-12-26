@@ -113,20 +113,20 @@ sub with_id_column {
 
 subtest 'the cDNA change is what reaches TransVar' => sub {
     my ($row) = rows_for($seven, 'CDNA_WITH_PROTEIN');
-    is($row->{input}, 'GBA:c.1093G>A', 'the cDNA name was queried, not the protein name');
+    is($row->{variant}, 'GBA:c.1093G>A', 'the cDNA name was queried, not the protein name');
     is($row->{transcript}, 'NM_001005741.2 (protein_coding)', 'which is the transcript canno reports');
     is($row->{POS}, '155236376', 'and the position is the one TransVar gives');
 };
 
 subtest 'an entry with no protein change is still annotated' => sub {
     my ($row) = rows_for($seven, 'CDNA_WITHOUT_PROTEIN');
-    is($row->{input}, 'GBA:c.115+1G>A', 'the intronic name reached TransVar');
+    is($row->{variant}, 'GBA:c.115+1G>A', 'the intronic name reached TransVar');
     like($row->{'coordinates(gDNA/cDNA/protein)'}, qr{/\.$}, 'and it has no protein part to report');
 };
 
 subtest 'a cDNA name TransVar rejects falls back to the protein change' => sub {
     my ($row) = rows_for($seven, 'CDNA_MALFORMED');
-    is($row->{input}, 'GBA:p.Asn227Arg', 'the protein name was used after the cDNA name failed');
+    is($row->{variant}, 'GBA:p.Asn227Arg', 'the protein name was used after the cDNA name failed');
     isnt($row->{transcript}, '.', 'so the row carries a real transcript');
     is($row->{REF}, 'CAT', 'and the reference bases are the ones TransVar resolved');
 };
@@ -134,14 +134,14 @@ subtest 'a cDNA name TransVar rejects falls back to the protein change' => sub {
 subtest 'a variant TransVar cannot resolve is padded, never dropped' => sub {
     my @rows = rows_for($seven, 'UNRESOLVABLE_NAME');
     is(scalar @rows, 1, 'the sample still has a row');
-    is($rows[0]->{input}, '', 'with the appended columns left empty');
+    is($rows[0]->{variant}, '', 'with the appended columns left empty');
     is($rows[0]->{ALT}, '', 'all the way to the last one');
 };
 
 subtest 'one input row becomes one output row per variant' => sub {
     my @rows = rows_for($seven, 'FOUR_VARIANTS_ONE_ROW');
     is(scalar @rows, 3, 'three variants on one row produced three rows');
-    is_deeply([ sort map { $_->{input} } @rows ],
+    is_deeply([ sort map { $_->{variant} } @rows ],
               [ sort 'GBA:L483P', 'GBA:c.1093G>A', 'GBA:c.115+1G>A' ],
               'one for each variant, from both columns');
 };

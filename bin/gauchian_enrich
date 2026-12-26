@@ -85,6 +85,7 @@ if (!$transvar_path || !-x $transvar_path) {
 my $GBAP1_like_variant_exon9_11 = "GBAP1-like_variant_exon9-11";
 my $other_unphased_variants_col = "other_unphased_variants";
 my $transvar_header = "input\ttranscript\tgene\tstrand\tcoordinates(gDNA/cDNA/protein)\tregion\tinfo\tCHROM\tPOS\tREF\tALT";
+(my $annotation_header = $transvar_header) =~ s/^input\t/variant\t/;
 
 my %header_map;
 my %protein_fallback;
@@ -106,7 +107,7 @@ if (@missing_columns) {
 }
 
 open(OUT,">$annotated_tsv") or die "can't write to $annotated_tsv";
-print OUT "$header\t$transvar_header\n";
+print OUT "$header\t$annotation_header\n";
 
 while(my $rec=<TSV>){
     chomp $rec;
@@ -255,7 +256,7 @@ sub print_count {
     for(my $i=0;$i<=$#ann_header_tmp;$i++){
         $ann_header_map{$ann_header_tmp[$i]} = $i;
     }
-    my @required = ("Sample","CN(GBA+GBAP1)",$GBAP1_like_variant_exon9_11,"input","coordinates(gDNA/cDNA/protein)");
+    my @required = ("Sample","CN(GBA+GBAP1)",$GBAP1_like_variant_exon9_11,"variant","coordinates(gDNA/cDNA/protein)");
     my @missing = grep { !exists $ann_header_map{$_} } @required;
     die "can't tally $ann: missing column(s) ".join(", ",@missing)."\n" if @missing;
     my ($sample_col,$cn_col,undef,$input_col,$coord_col) = @ann_header_map{@required};

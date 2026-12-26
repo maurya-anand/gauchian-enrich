@@ -90,7 +90,15 @@ docker run -u $(id -u):$(id -g) -i --rm \
 
 | Sample | is_biallelic(GBAP1-like_variant_exon9-11) | is_carrier(GBAP1-like_variant_exon9-11) | CN(GBA+GBAP1) | deletion_breakpoint_in_GBA | GBAP1-like_variant_exon9-11 | other_unphased_variants |
 |---|---|---|---|---|---|---|
-| NA20815.final | FALSE | TRUE | 4 | N/A | L483P/ | None |
+| SAMPLE-001 | FALSE | TRUE | 4 | N/A | L483P/ | None |
+| SAMPLE-002 | FALSE | TRUE | 4 | N/A | None | c.1093G>A(p.Glu365Lys) |
+| SAMPLE-003 | FALSE | TRUE | 4 | N/A | None | c.115+1G>A |
+| SAMPLE-004 | FALSE | TRUE | 4 | N/A | None | c.680681delinsGG(p.Asn227Arg) |
+| SAMPLE-005 | FALSE | TRUE | 4 | N/A | RecNciI/ | None |
+| SAMPLE-006 | FALSE | TRUE | 4 | N/A | c.1263del+RecTL/ | None |
+| SAMPLE-007 | TRUE | FALSE | 4 | N/A | L483P/L483P | None |
+| SAMPLE-008 | FALSE | FALSE | None | N/A | None | None |
+| SAMPLE-009 | FALSE | FALSE | 3 | N/A | None | None |
 
 The seven columns are Gauchian's own, described in its [documentation](https://github.com/Illumina/Gauchian#interpreting-the-output) as follows:
 
@@ -106,13 +114,22 @@ The seven columns are Gauchian's own, described in its [documentation](https://g
 
 `gauchian_calls.annotated.tsv`, the input with eleven annotation fields appended:
 
-| Sample | is_biallelic(GBAP1-like_variant_exon9-11) | is_carrier(GBAP1-like_variant_exon9-11) | CN(GBA+GBAP1) | deletion_breakpoint_in_GBA | GBAP1-like_variant_exon9-11 | other_unphased_variants | input | transcript | gene | strand | coordinates(gDNA/cDNA/protein) | region | info | CHROM | POS | REF | ALT |
+| Sample | is_biallelic(GBAP1-like_variant_exon9-11) | is_carrier(GBAP1-like_variant_exon9-11) | CN(GBA+GBAP1) | deletion_breakpoint_in_GBA | GBAP1-like_variant_exon9-11 | other_unphased_variants | variant | transcript | gene | strand | coordinates(gDNA/cDNA/protein) | region | info | CHROM | POS | REF | ALT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| NA20815.final | FALSE | TRUE | 4 | N/A | L483P/ | None | GBA:L483P | NM_001005742.2 (protein_coding) | GBA | - | chr1:g.155235252A>G/c.1448T>C/p.L483P | inside_[cds_in_exon_11] | CSQN=Missense;reference_codon=CTG;candidate_codons=CCT,CCG,CCA,CCC;candidate_mnv_variants=chr1:g.155235251_155235252delCAinsAG,chr1:g.155235251_155235252delCAinsTG,chr1:g.155235251_155235252delCAinsGG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005742;source=RefSeq | chr1 | 155235252 | A | G |
+| SAMPLE-001 | FALSE | TRUE | 4 | N/A | L483P/ | None | GBA:L483P | NM_001005742.2 (protein_coding) | GBA | - | chr1:g.155235252A>G/c.1448T>C/p.L483P | inside_[cds_in_exon_11] | CSQN=Missense;reference_codon=CTG;candidate_codons=CCT,CCG,CCA,CCC;candidate_mnv_variants=chr1:g.155235251_155235252delCAinsAG,chr1:g.155235251_155235252delCAinsTG,chr1:g.155235251_155235252delCAinsGG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005742;source=RefSeq | chr1 | 155235252 | A | G |
+| SAMPLE-002 | FALSE | TRUE | 4 | N/A | None | c.1093G>A(p.Glu365Lys) | GBA:c.1093G>A | NM_001005741.2 (protein_coding) | GBA | - | chr1:g.155236376C>T/c.1093G>A/p.E365K | inside_[cds_in_exon_9] | CSQN=Missense;reference_codon=GAG;alternative_codon=AAG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005741;source=RefSeq | chr1 | 155236376 | C | T |
+| SAMPLE-003 | FALSE | TRUE | 4 | N/A | None | c.115+1G>A | GBA:c.115+1G>A | NM_001005741.2 (protein_coding) | GBA | - | chr1:g.155240629C>T/c.115+1G>A/. | inside_[intron_between_exon_3_and_4] | CSQN=IntronicSNV;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005741;source=RefSeq | chr1 | 155240629 | C | T |
+| SAMPLE-004 | FALSE | TRUE | 4 | N/A | None | c.680681delinsGG(p.Asn227Arg) | GBA:c.680_681delinsGG | NM_001005741.2 (protein_coding) | GBA | - | chr1:g.155238214_155238215delinsCC/c.680_681delinsGG/p.N227R | inside_[cds_in_exon_7] | CSQN=Missense;codon_cDNA=679-680-681;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005741;source=RefSeq | chr1 | 155238213 | CAT | CCC |
+| SAMPLE-005 | FALSE | TRUE | 4 | N/A | RecNciI/ | None | RecNciI |  |  |  |  |  | recombinant_allele |  |  |  |  |
+| SAMPLE-006 | FALSE | TRUE | 4 | N/A | c.1263del+RecTL/ | None | GBA:c.1263del | NM_001005741.2 (protein_coding) | GBA | - | chr1:g.155235806delG/c.1264delC/p.A423Pfs*2 | inside_[cds_in_exon_10] | CSQN=Frameshift;left_align_gDNA=g.155235805delG;unaligned_gDNA=g.155235806delG;left_align_cDNA=c.1263delC;unalign_cDNA=c.1263delC;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005741;source=RefSeq | chr1 | 155235804 | AG | A |
+| SAMPLE-006 | FALSE | TRUE | 4 | N/A | c.1263del+RecTL/ | None | RecTL |  |  |  |  |  | recombinant_allele |  |  |  |  |
+| SAMPLE-007 | TRUE | FALSE | 4 | N/A | L483P/L483P | None | GBA:L483P | NM_001005742.2 (protein_coding) | GBA | - | chr1:g.155235252A>G/c.1448T>C/p.L483P | inside_[cds_in_exon_11] | CSQN=Missense;reference_codon=CTG;candidate_codons=CCT,CCG,CCA,CCC;candidate_mnv_variants=chr1:g.155235251_155235252delCAinsAG,chr1:g.155235251_155235252delCAinsTG,chr1:g.155235251_155235252delCAinsGG;dbxref=GeneID:2629,HGNC:HGNC:4177,MIM:606463;aliases=NP_001005742;source=RefSeq | chr1 | 155235252 | A | G |
+| SAMPLE-008 | FALSE | FALSE | None | N/A | None | None |  |  |  |  |  |  |  |  |  |  |  |
+| SAMPLE-009 | FALSE | FALSE | 3 | N/A | None | None |  |  |  |  |  |  |  |  |  |  |  |
 
 The first seven columns are the input, unchanged. The eleven appended columns are:
 
-- `input`: the variant this row is about, as submitted for annotation. A recombinant allele row carries the label itself.
+- `variant`: the variant this row is about, as submitted for annotation. A recombinant allele row carries the label itself.
 - `transcript`: the RefSeq accession the coordinates are given against.
 - `gene`: `GBA`.
 - `strand`: `-`, since GBA1 lies on the reverse strand.
@@ -128,7 +145,15 @@ The first seven columns are the input, unchanged. The eleven appended columns ar
 
 | Variant | Sample_count | Sample |
 |---|---|---|
-| p.L483P | 1 | NA20815.final |
+| CN(GBA+GBAP1) = 3 | 1 | SAMPLE-009 |
+| CN(GBA+GBAP1) = None | 1 | SAMPLE-008 |
+| RecNciI | 1 | SAMPLE-005 |
+| RecTL | 1 | SAMPLE-006 |
+| c.115+1G>A | 1 | SAMPLE-003 |
+| p.A423Pfs*2 | 1 | SAMPLE-006 |
+| p.E365K | 1 | SAMPLE-002 |
+| p.L483P | 2 | SAMPLE-001,SAMPLE-007 |
+| p.N227R | 1 | SAMPLE-004 |
 
 - `Variant`: the protein change, or the cDNA change where the variant has no protein consequence, or a recombinant allele name, or `CN(GBA+GBAP1) = n` for any sample whose copy number is not 4.
 - `Sample_count`: how many samples carry it.
